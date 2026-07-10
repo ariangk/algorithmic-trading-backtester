@@ -1,0 +1,308 @@
+initial_cash: 10000.0
+base_currency: USD
+default_timeframe: 1d
+research:
+  test_year: 2022
+  warmup_years: 2
+  auto_apply: true
+  # Diversified universe (SPY/bonds/EFA/small caps re-enabled, no per-asset-class
+  # score penalties). Keep a year you never tune against (e.g. 2021) as a true
+  # holdout when comparing walk-forward runs across 2022-2025.
+  profile: diversified_regime_universe_v1
+data_start_date: '2021-01-01'
+start_date: '2023-01-01'
+end_date: '2023-12-31'
+risk_free_rate: 0.0
+assets:
+- symbol: SPY
+  asset_class: equity_us_large
+  risk_group: us_equity_large_growth_overlap
+- symbol: QQQ
+  asset_class: equity_us_growth_tech
+  risk_group: us_big_tech_growth
+- symbol: IWM
+  asset_class: equity_us_small
+  risk_group: us_equity_small
+- symbol: EFA
+  asset_class: equity_international_developed
+  risk_group: developed_ex_us_equity
+- symbol: GLD
+  asset_class: gold
+  risk_group: gold
+- symbol: IEF
+  asset_class: bonds_treasury_intermediate
+  risk_group: bonds
+- symbol: AGG
+  asset_class: bonds_aggregate
+  risk_group: bonds
+- symbol: AAPL
+  asset_class: equity_us_mega_cap_platform
+  risk_group: us_big_tech_growth
+- symbol: MSFT
+  asset_class: equity_us_mega_cap_platform
+  risk_group: us_big_tech_growth
+- symbol: NVDA
+  asset_class: equity_us_ai_semiconductor
+  risk_group: us_big_tech_growth
+- symbol: GOOGL
+  asset_class: equity_us_mega_cap_platform
+  risk_group: us_big_tech_growth
+- symbol: AMZN
+  asset_class: equity_us_mega_cap_platform
+  risk_group: us_big_tech_growth
+- symbol: META
+  asset_class: equity_us_mega_cap_platform
+  risk_group: us_big_tech_growth
+- symbol: AVGO
+  asset_class: equity_us_ai_semiconductor
+  risk_group: us_big_tech_growth
+backtest:
+  data_start_date: '2021-01-01'
+  close_open_positions_on_end: true
+  benchmark_symbols:
+  - SPY
+  - QQQ
+  include_equal_weight_benchmark: true
+  include_cash_benchmark: true
+  end_liquidation_price: last_close
+portfolio_selection:
+  enabled: true
+  max_new_entries_per_day: 2
+  ranking_method: risk_adjusted_momentum
+  min_entry_score: -999.0
+  momentum_weight: 0.4
+  ma_slope_weight: 0.25
+  regime_confidence_weight: 0.2
+  signal_strength_weight: 0.05
+  volatility_penalty_weight: 0.15
+  momentum_normalizer: 0.25
+  ma_slope_normalizer: 0.1
+  volatility_normalizer: 0.8
+  market_risk_penalty_weight: 0.05
+  drawdown_penalty_weight: 0.05
+  concentration_penalty_weight: 0.1
+  max_new_entries_per_day_by_market_state:
+    RISK_ON: 4
+    RISK_RECOVERY: 2
+    RISK_OFF: 2
+    UNKNOWN: 2
+  entry_cadence_by_market_state:
+    RISK_ON: daily
+    RISK_RECOVERY: weekly
+    RISK_OFF: weekly
+  enable_position_replacement: true
+  replacement_score_margin: 0.15
+  min_holding_bars_before_replacement: 15
+  max_replacements_per_month: 3
+  use_score_scaled_position_size: true
+  min_score_for_full_size: 0.6
+  min_score_for_entry: 0.3
+  min_score_position_multiplier: 0.55
+  use_cross_sectional_rank: true
+  cross_sectional_weight: 0.3
+  blocked_by_slot_report_enabled: true
+  min_entry_score_by_asset_class: {}
+  min_entry_score_by_risk_group: {}
+  same_risk_group_replacement_enabled: true
+  same_risk_group_replacement_score_margin: 0.1
+  same_risk_group_replacement_max_per_month: 4
+  same_risk_group_ignore_global_monthly_limit: true
+  disabled_symbols: []
+  use_aged_replacement_scores: true
+  replacement_score_age_penalty_per_bar: 0.002
+  replacement_score_age_penalty_cap: 0.35
+strategy:
+  name: trend_following_v1
+  short_sma_period: 30
+  long_sma_period: 120
+  momentum_period: 40
+  atr_period: 20
+  atr_stop_multiplier: 3.0
+  volatility_lookback: 20
+  max_annualized_volatility: 0.7
+  min_history_bars: 140
+  use_atr_trailing_stop: true
+  atr_trailing_stop_multiplier: 3.5
+  cooldown_after_stop_loss_bars: 10
+  trailing_stop_activation_profit_atr: 1.0
+  use_two_stage_trailing_stop: true
+  atr_trailing_stop_multiplier_tight: 2.5
+  trailing_stop_tighten_profit_atr: 6.0
+  cooldown_after_losing_stop_bars: 10
+  cooldown_after_profitable_stop_bars: 0
+risk:
+  max_positions: 5
+  max_position_size_pct: 0.35
+  max_risk_per_trade_pct: 0.025
+  max_daily_loss_pct: 0.03
+  max_total_drawdown_pct: 0.2
+  max_asset_class_pct: 0.85
+  max_risk_group_pct:
+    us_big_tech_growth: 0.55
+    us_equity_large_growth_overlap: 0.35
+    us_equity_small: 0.25
+    developed_ex_us_equity: 0.25
+    gold: 0.25
+    bonds: 0.35
+  max_consecutive_data_errors: 10
+  min_price: 0.01
+  max_spread_pct: 0.02
+  max_volatility_pct: 0.8
+  use_volatility_targeting: true
+  target_asset_volatility_pct: 0.2
+  min_position_size_pct: 0.04
+  use_drawdown_derisking: true
+  reduce_position_size_at_drawdown_pct: 0.08
+  position_size_multiplier_when_reduced: 0.5
+  stop_new_entries_at_drawdown_pct: 0.12
+  risk_exposure_map:
+    SPY:
+      us_big_tech_growth: 0.25
+      broad_us_equity: 0.75
+    QQQ:
+      us_big_tech_growth: 0.6
+      broad_us_equity: 0.4
+    IWM:
+      us_equity_small: 1.0
+    EFA:
+      developed_ex_us_equity: 1.0
+    GLD:
+      gold: 1.0
+    IEF:
+      bonds: 1.0
+    AGG:
+      bonds: 1.0
+    AAPL:
+      us_big_tech_growth: 1.0
+    MSFT:
+      us_big_tech_growth: 1.0
+    NVDA:
+      us_big_tech_growth: 1.0
+    GOOGL:
+      us_big_tech_growth: 1.0
+    AMZN:
+      us_big_tech_growth: 1.0
+    META:
+      us_big_tech_growth: 1.0
+    AVGO:
+      us_big_tech_growth: 1.0
+  stop_loss_cooldown_bars: 10
+  volatility_targeting_mode: adaptive
+  target_asset_volatility_pct_by_market_state:
+    RISK_ON: 0.3
+    RISK_RECOVERY: 0.22
+    RISK_OFF: 0.15
+    UNKNOWN: 0.22
+  max_risk_group_pct_by_market_state:
+    RISK_ON:
+      us_big_tech_growth: 1.0
+      broad_us_equity: 1.0
+      us_equity_large_growth_overlap: 0.4
+      us_equity_small: 0.25
+      developed_ex_us_equity: 0.3
+      gold: 0.25
+      bonds: 0.3
+    RISK_RECOVERY:
+      us_big_tech_growth: 1.0
+      broad_us_equity: 1.0
+      us_equity_large_growth_overlap: 0.4
+      us_equity_small: 0.25
+      developed_ex_us_equity: 0.3
+      gold: 0.3
+      bonds: 0.35
+    RISK_OFF:
+      us_big_tech_growth: 0.15
+      broad_us_equity: 0.15
+      us_equity_large_growth_overlap: 0.15
+      us_equity_small: 0.0
+      developed_ex_us_equity: 0.1
+      gold: 0.35
+      bonds: 0.4
+    UNKNOWN:
+      us_big_tech_growth: 0.55
+      broad_us_equity: 0.55
+      us_equity_large_growth_overlap: 0.35
+      us_equity_small: 0.25
+      developed_ex_us_equity: 0.25
+      gold: 0.25
+      bonds: 0.35
+  max_positions_by_market_state:
+    RISK_ON: 6
+    RISK_RECOVERY: 6
+    RISK_OFF: 3
+    UNKNOWN: 5
+  max_risk_per_trade_pct_by_market_stability:
+    stable: 0.025
+    unstable: 0.008
+execution:
+  execute_signals_on: next_open
+  commission_pct: 0.0001
+  slippage_pct: 0.0002
+  spread_pct: 0.0002
+  spread_model:
+    type: fixed_pct
+    spread_pct: 0.0002
+regime_detection:
+  enabled: true
+  regime_lookback: 40
+  trend_ma_lookback: 20
+  trend_slope_threshold: 0.015
+  sideways_slope_threshold: 0.01
+  momentum_lookback: 20
+  momentum_threshold: 0.015
+  volatility_lookback: 20
+  min_sideways_volatility_pct: 0.03
+  max_sideways_volatility_pct: 0.35
+  max_trade_volatility_pct: 0.8
+  range_lookback: 20
+  max_range_width_pct: 0.3
+  regime_confirmation_bars: 5
+  regime_switch_cooldown_bars: 5
+  min_regime_confidence: 0.4
+  default_regime: CHAOTIC
+  allow_high_score_entries_in_chaotic_when_market_risk_on: true
+  chaotic_entry_min_score: 0.50
+  chaotic_entry_min_score_recovery: 0.30
+  chaotic_position_size_multiplier: 1.0
+  allow_trend_entries_in_sideways: true
+  sideways_trend_entry_min_score: 0.50
+  sideways_trend_entry_min_score_recovery: 0.30
+  sideways_position_size_multiplier: 1.0
+market_filter:
+  enabled: true
+  benchmark_symbols:
+  - SPY
+  - QQQ
+  long_sma_period: 200
+  breadth_sma_period: 120
+  min_breadth_for_risk_on: 0.5
+  risk_off_max_positions: 3
+  risk_off_allowed_risk_groups:
+  - gold
+  - bonds
+  block_equity_entries_in_risk_off: true
+  use_short_term_crash_brake: true
+  short_sma_period: 50
+  short_momentum_lookback: 20
+  short_momentum_threshold: -0.03
+  benchmark_50sma_required: true
+  use_recovery_state: true
+  recovery_breadth_threshold: 0.42
+  recovery_requires_positive_short_momentum: true
+  recovery_min_benchmark_short_momentum: 0.0
+  recovery_requires_improving_breadth: true
+  recovery_confirmation_bars: 3
+  require_market_state_stability_for_new_entries: true
+  min_risk_on_bars_before_equity_entry: 3
+  min_recovery_bars_before_equity_entry: 4
+  unstable_market_position_multiplier: 0.65
+execution_safety:
+  cancel_pending_buys_if_prior_market_state_risk_off: true
+  cancel_pending_buys_if_benchmark_open_gap_down: true
+  benchmark_open_gap_symbols:
+  - SPY
+  - QQQ
+  benchmark_open_gap_threshold_pct: -0.015
+  allow_risk_off_buy_groups:
+  - gold
+  - bonds
